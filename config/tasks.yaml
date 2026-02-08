@@ -1,0 +1,29 @@
+---
+research_rental_properties:
+  description: 'Search for rental properties in {location} within {budget_range} budget.
+    Find listings from popular rental websites like Zillow, Apartments.com, Craigslist,
+    and local real estate platforms. For each property, gather key information including:
+    rental price, address, square footage, number of bedrooms/bathrooms, amenities,
+    pet policy, lease terms, contact information, and any photos or virtual tours
+    available. Focus on finding at least 15-20 viable options to ensure a good selection.'
+  expected_output: A comprehensive list of rental properties in {location} with detailed
+    information for each property including price, address, features, amenities, and
+    contact details, formatted in a structured manner for easy comparison
+  agent: real_estate_property_researcher
+analyze_and_recommend_properties:
+  description: 'Analyze the collected rental property data and create a comprehensive
+    evaluation. First, sort all properties by rental price from lowest to highest.
+    Then evaluate each property based on multiple parameters including: price-to-value
+    ratio, location quality and convenience, amenities offered, property condition,
+    neighborhood safety, commute accessibility, and alignment with {preferences}.
+    Score each property and provide detailed reasoning for the evaluation. Finally,
+    recommend the top 3-5 properties with clear justification for why they represent
+    the best options.'
+  expected_output: 'A detailed analysis report with: 1) Complete property list sorted
+    by price (low to high), 2) Evaluation criteria and scoring methodology, 3) Individual
+    property assessments with pros/cons, 4) Top 3-5 property recommendations with
+    detailed justification explaining why each is recommended based on the specified
+    preferences and evaluation criteria'
+  agent: property_analyst_and_advisor
+  context:
+  - research_rental_properties
