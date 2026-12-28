@@ -1,0 +1,18 @@
+# Free load test: canned answers, no OpenAI calls. See "Load testing" in README.md.
+services:
+  api:
+    environment: { RESEARCH_BACKEND: stub }
+  worker:
+    build: { context: ., target: api } # stub mode does not need CrewAI
+    command: [python, -m, rental_assistant.worker]
+    environment: { RESEARCH_BACKEND: stub, WORKER_CONCURRENCY: "100" }
+  k6:
+    image: grafana/k6:latest
+    profiles: [loadtest]
+    command: run /scripts/mobile_users.js
+    volumes: ["./loadtest:/scripts:ro"]
+    environment:
+      JWT_DEV_SECRET: ${JWT_DEV_SECRET:?}
+      USERS: ${USERS:-1000}
+      QUESTIONS: ${QUESTIONS:-200}
+    ulimits: { nofile: 65536 }
