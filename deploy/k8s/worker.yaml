@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  selector: { matchLabels: { app: worker } }
+  template:
+    metadata:
+      labels: { app: worker }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9000"
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      # JOB_TIMEOUT_SECONDS plus margin, so deploys and scale-downs do not kill paid runs.
+      terminationGracePeriodSeconds: 330
+      containers:
+        - name: worker
+          image: rental-assistant-worker
+          ports: [{ name: metrics, containerPort: 9000 }]
+          envFrom:
+            - configMapRef: { name: rental-assistant }
+            - secretRef: { name: redis-credentials }
+            - secretRef: { name: provider-credentials }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 2Gi }
+          livenessProbe:
+            httpGet: { path: /metrics, port: metrics }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+---
+# Requires KEDA (https://keda.sh). One worker per 10 waiting or running searches.
+# maxReplicaCount x WORKER_CONCURRENCY is also your ceiling on parallel OpenAI use.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+spec:
+  scaleTargetRef: { name: worker }
+  minReplicaCount: 2
+  maxReplicaCount: 50
+  cooldownPeriod: 300
+  triggers:
+    - type: metrics-api
+      metadata:
+        url: http://api.rental-assistant.svc/internal/queue
+        valueLocation: depth
+        targetValue: "10"

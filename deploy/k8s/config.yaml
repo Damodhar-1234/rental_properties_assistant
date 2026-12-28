@@ -1,0 +1,13 @@
+# Secrets are created outside git; see README:
+#   redis-credentials:    REDIS_URL
+#   provider-credentials: OPENAI_API_KEY, SERPER_API_KEY (workers only)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rental-assistant
+data:
+  ENVIRONMENT: production
+  # Firebase Authentication. Replace YOUR_FIREBASE_PROJECT_ID in both places.
+  JWT_JWKS_URL: https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com
+  JWT_ISSUER: https://securetoken.google.com/YOUR_FIREBASE_PROJECT_ID
+  JWT_AUDIENCE: YOUR_FIREBASE_PROJECT_ID

@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rental-assistant
+resources: [namespace.yaml, config.yaml, api.yaml, worker.yaml, ingress.yaml]
+# Point these at your registry: kustomize edit set image rental-assistant-api=REGISTRY/...:SHA
+images:
+  - name: rental-assistant-api
+    newTag: latest
+  - name: rental-assistant-worker
+    newTag: latest

@@ -1,0 +1,18 @@
+export const colors = {
+  skyTop: '#0D2B3E',
+  skyMid: '#2B6C79',
+  skyLow: '#F2A65A',
+  far: '#1F5061',
+  near: '#0B2231',
+  window: '#FFD97A',
+  background: '#EEF3F4',
+  card: '#FFFFFF',
+  text: '#10242F',
+  muted: '#526772',
+  border: '#CFDADD',
+  accent: '#C2411C',
+  accentSoft: '#FCE9DF',
+  danger: '#A32A17',
+  onDark: '#FFFFFF',
+  onDarkMuted: '#D3E3E6',
+};
